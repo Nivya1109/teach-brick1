@@ -166,3 +166,21 @@ Adjustments: none; the first run met the success criterion.
 Parameters: seed 42; training 120 epochs (60 per class); training strengths 0.2-0.8 evenly mixed; noise 2.0; selected start strength 0.40; step size 0.02; strength range 0.05-1.20; 200 attempts per condition; 50 per block; 64 channels x 641 samples; 160 Hz; 8-30 Hz bandpass.
 
 Verdict: SUCCESS
+
+## Phase 4 — Lock-In Build (development)
+
+This is a tuned development build with modeled forgetting, not a biological sleep or learning test. The staircase selected strength 0.40 at 70.0%, and the frozen reader's final practice-block accuracy was 100.0% in each run, with practiced strength reaching the 1.20 cap.
+
+| Run | Forgetting factor | Reactivations | Practiced accuracy | Night A morning (lost) | Night B morning (lost) | B minus A | Result |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 0.85 | 20 | 100.0% | 94.0% (6.0 points) | 98.0% (2.0 points) | 4.0 points | FAIL |
+| 2 | 0.85 | 30 | 100.0% | 96.0% (4.0 points) | 96.0% (4.0 points) | 0.0 points | FAIL |
+| 3 | 0.75 | 30 | 100.0% | 96.0% (4.0 points) | 96.0% (4.0 points) | 0.0 points | FAIL |
+
+Adjustments made:
+- Before run 2, increased reactivation attempts from 20 to 30 because Night B's 4.0-point advantage was below the required 10.
+- Before run 3, decreased the forgetting factor from 0.85 to 0.75 because both run 2 morning accuracies were at least 90%, leaving little separation from the accuracy ceiling.
+
+In all three runs, practiced strength reached 1.20 before the nights; the reactivation attempts could not increase it further, and applying the same forgetting factor left Night A and Night B at the same resulting strength.
+
+Verdict: FAIL against the lock-in criterion
