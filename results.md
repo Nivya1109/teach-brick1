@@ -122,3 +122,17 @@ Two conditions each ran 200 alternating left/right attempts in four blocks: real
 Fixed parameters: random seed 42; start/minimum strength 0.15; calibration strength 0.50; step size 0.01; noise level 1.0; 200 attempts per condition; 50 attempts per block; 64 channels x 641 samples; 160 Hz; 8-30 Hz bandpass.
 
 Verdict: FAIL against the fixed gate
+
+## Phase 4 — Attempt 2
+
+The frozen reader was trained on 60 synthetic calibration epochs; each condition ran 200 alternating left/right attempts in four blocks of 50.
+Condition A updated strength from reader correctness, while condition B used random feedback; the first block was reported as observed, without tuning.
+
+| Condition | Block 1 | Block 2 | Block 3 | Block 4 | First vs last |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A: real feedback | 42.0% | 44.0% | 54.0% | 48.0% | 42.0% -> 48.0% |
+| B: sham feedback | 58.0% | 44.0% | 56.0% | 50.0% | 58.0% -> 50.0% |
+
+Fixed parameters: seed 42; start strength 0.10; minimum strength 0.05; calibration strength 0.30; noise level 2.0; strength cap 1.20; symmetric step size 0.01; 200 attempts per condition; block size 50; 64 channels x 641 samples; 160 Hz; 8-30 Hz bandpass.
+
+Verdict: FAIL against the fixed gate

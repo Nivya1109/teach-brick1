@@ -10,11 +10,12 @@ from sklearn.pipeline import Pipeline
 np.random.seed(42)
 
 SEED = 42
-START_STRENGTH = 0.15
-MIN_STRENGTH = START_STRENGTH
-CALIBRATION_STRENGTH = 0.5
+MIN_STRENGTH = 0.05
+MAX_STRENGTH = 1.20
+START_STRENGTH = 0.10
+CALIBRATION_STRENGTH = 0.30
 STEP_SIZE = 0.01
-NOISE_LEVEL = 1.0
+NOISE_LEVEL = 2.0
 ATTEMPTS = 200
 BLOCK_SIZE = 50
 N_CHANNELS = 64
@@ -29,6 +30,7 @@ print(f"Random seed: {SEED}")
 print("Fixed parameters:")
 print(f"  Start strength: {START_STRENGTH:.2f}")
 print(f"  Minimum strength: {MIN_STRENGTH:.2f}")
+print(f"  Strength cap: {MAX_STRENGTH:.2f}")
 print(f"  Calibration strength: {CALIBRATION_STRENGTH:.2f}")
 print(f"  Step size: {STEP_SIZE:.2f}")
 print(f"  Noise level: {NOISE_LEVEL:.1f}")
@@ -80,7 +82,7 @@ reader.fit(calibration_X, calibration_y)
 
 condition_results = {}
 
-with open("steering_log.csv", "w", newline="", encoding="utf-8") as log_file:
+with open("steering_log_attempt2.csv", "w", newline="", encoding="utf-8") as log_file:
     writer = csv.writer(log_file, lineterminator="\n")
     writer.writerow(
         ["condition", "attempt", "block", "true_label", "prediction", "correct", "strength"]
@@ -107,9 +109,9 @@ with open("steering_log.csv", "w", newline="", encoding="utf-8") as log_file:
                 feedback_correct = bool(np.random.randint(0, 2))
 
             if feedback_correct:
-                strength += STEP_SIZE
+                strength = min(MAX_STRENGTH, strength + STEP_SIZE)
             else:
-                strength = max(MIN_STRENGTH, strength - STEP_SIZE / 2.0)
+                strength = max(MIN_STRENGTH, strength - STEP_SIZE)
 
             block = (attempt - 1) // BLOCK_SIZE + 1
             writer.writerow(
