@@ -108,3 +108,17 @@ For each subject, we measured 5-fold session 1 reference accuracy, then trained 
 Mean Day 2 accuracy: 72.9%
 Mean Day 1-to-Day 2 drop: 1.8 points
 Verdict: PASS
+
+## Phase 4 — Steering in Simulation
+
+A frozen CSP+LDA reader was calibrated on 60 synthetic 64 x 641 epochs (30 per class) with a fixed medium-strength motor pattern and band-limited noise.
+Two conditions each ran 200 alternating left/right attempts in four blocks: real feedback adjusted pattern strength from reader correctness, while sham feedback used random scores.
+
+| Condition | Block 1 | Block 2 | Block 3 | Block 4 | First vs last |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A: real feedback | 92.0% | 100.0% | 100.0% | 100.0% | 92.0% -> 100.0% |
+| B: sham feedback | 84.0% | 100.0% | 100.0% | 100.0% | 84.0% -> 100.0% |
+
+Fixed parameters: random seed 42; start/minimum strength 0.15; calibration strength 0.50; step size 0.01; noise level 1.0; 200 attempts per condition; 50 attempts per block; 64 channels x 641 samples; 160 Hz; 8-30 Hz bandpass.
+
+Verdict: FAIL against the fixed gate
