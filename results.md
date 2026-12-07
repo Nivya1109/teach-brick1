@@ -75,3 +75,15 @@ The Phase 2 reader trained on subject 1 runs 6 and 10, then replayed run 14 one 
 Run 14 was never used for training, and every replayed piece was printed and written to feedback_log.csv.
 Replay accuracy: 86.7% (13/15 correct)
 Step 5 scored 88.9% with same-session cross-validation; this replay test is harder because run 14 is a separate session the reader never trained on.
+
+## Phase 3-Sim — Live Streaming Test
+
+Subject 1's Phase 2 CSP+LDA reader was trained on runs 6 and 10 using the standard preprocessing pipeline.
+It then streamed subject 1 run 14's epochs in order at five-second intervals, logging each prediction and its latency to stream_log.csv.
+
+Total pieces: 15
+Correct: 13
+Accuracy: 86.7%
+Mean latency: 2.6 ms
+Max latency: 9.4 ms
+Verdict: PASS
