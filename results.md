@@ -190,3 +190,18 @@ Adjustments made:
 - Before run 3, decreased the forgetting factor from 0.85 to 0.70 because Night B's 4.0-point advantage remained below the criterion and both morning accuracies were near the ceiling.
 
 Verdict: SUCCESS
+
+## Phase 5-Sim — Write Test (development)
+
+This is a simulated model; it tests the write protocol in the model, not a real brain. The write network paired X stimulation with Y stimulation 15 ms later for 30 rounds; the sham network received the same number of X and Y stimulations with randomized, unpaired Y timing.
+
+| Network | Baseline Y response | Post-write Y response | Delayed Y response | Mean weight before (mV) | Mean weight after (mV) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Write | 0 | 20 | 20 | 0.1500 | 1.0574 |
+| Sham | 0 | 0 | 0 | 0.1500 | 0.1444 |
+
+Parameters: seed 42; 20 LIF neurons in each group; 30 pairing rounds; 20.0 mV drive; 0.050 mV STDP learning rate; 15 ms pairing delay; 100 ms probe window; 1000 ms simulated delay with 1.0 Hz per-input background noise.
+
+Adjustments made: None; the first run met the success bar.
+
+Verdict: SUCCESS

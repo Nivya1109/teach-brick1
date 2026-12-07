@@ -1,0 +1,7 @@
+run,network,probe,y_spikes,mean_weight_mV,pairing_rounds,drive_strength_mV,stdp_learning_rate_mV,adjustment
+1,write,baseline,0,0.150000,30,20.00,0.0500,
+1,write,post_write,20,1.057446,30,20.00,0.0500,
+1,write,delayed,20,1.057446,30,20.00,0.0500,
+1,sham,baseline,0,0.150000,30,20.00,0.0500,
+1,sham,post_write,0,0.144433,30,20.00,0.0500,
+1,sham,delayed,0,0.144433,30,20.00,0.0500,
