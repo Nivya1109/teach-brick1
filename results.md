@@ -136,3 +136,33 @@ Condition A updated strength from reader correctness, while condition B used ran
 Fixed parameters: seed 42; start strength 0.10; minimum strength 0.05; calibration strength 0.30; noise level 2.0; strength cap 1.20; symmetric step size 0.01; 200 attempts per condition; block size 50; 64 channels x 641 samples; 160 Hz; 8-30 Hz bandpass.
 
 Verdict: FAIL against the fixed gate
+
+## Phase 4 — Working Build (development)
+
+This is a tuned engineering build, not a pre-registered test. The frozen CSP+LDA reader was trained on 120 synthetic epochs with strengths evenly mixed from 0.2 to 0.8; the 70% staircase target selected a start strength of 0.40. Each condition ran 200 attempts in four blocks of 50, with real reader feedback in A and random feedback in B.
+
+| Staircase strength | Accuracy |
+| ---: | ---: |
+| 0.10 | 50.0% |
+| 0.20 | 63.3% |
+| 0.30 | 46.7% |
+| 0.40 | 70.0% |
+| 0.50 | 56.7% |
+| 0.60 | 80.0% |
+| 0.70 | 96.7% |
+| 0.80 | 100.0% |
+| 0.90 | 96.7% |
+| 1.00 | 100.0% |
+| 1.10 | 100.0% |
+| 1.20 | 100.0% |
+
+Adjustments: none; the first run met the success criterion.
+
+| Condition | Block 1 | Block 2 | Block 3 | Block 4 | First vs last |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A: real feedback | 58.0% | 76.0% | 98.0% | 100.0% | 58.0% -> 100.0% |
+| B: sham feedback | 66.0% | 50.0% | 66.0% | 60.0% | 66.0% -> 60.0% |
+
+Parameters: seed 42; training 120 epochs (60 per class); training strengths 0.2-0.8 evenly mixed; noise 2.0; selected start strength 0.40; step size 0.02; strength range 0.05-1.20; 200 attempts per condition; 50 per block; 64 channels x 641 samples; 160 Hz; 8-30 Hz bandpass.
+
+Verdict: SUCCESS
