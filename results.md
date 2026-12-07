@@ -87,3 +87,24 @@ Accuracy: 86.7%
 Mean latency: 2.6 ms
 Max latency: 9.4 ms
 Verdict: PASS
+
+## Brick 2 — Cross-Day Test
+
+MOABB's BNCI2014_001 data was filtered to 8–30 Hz and left/right-hand imagery for all 9 subjects.
+For each subject, we measured 5-fold session 1 reference accuracy, then trained CSP (4 components) + LDA on session 1 and tested on session 2.
+
+| Subject | Day 1 reference | Day 2 accuracy | Drop (points) |
+| ---: | ---: | ---: | ---: |
+| 1 | 84.7% | 83.3% | 1.4 |
+| 2 | 58.3% | 48.6% | 9.7 |
+| 3 | 95.8% | 89.6% | 6.3 |
+| 4 | 66.0% | 70.8% | -4.8 |
+| 5 | 52.7% | 56.2% | -3.5 |
+| 6 | 65.9% | 72.9% | -7.0 |
+| 7 | 74.3% | 51.4% | 22.9 |
+| 8 | 96.6% | 93.8% | 2.8 |
+| 9 | 77.9% | 89.6% | -11.7 |
+
+Mean Day 2 accuracy: 72.9%
+Mean Day 1-to-Day 2 drop: 1.8 points
+Verdict: PASS
