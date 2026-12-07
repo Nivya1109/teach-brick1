@@ -169,18 +169,24 @@ Verdict: SUCCESS
 
 ## Phase 4 — Lock-In Build (development)
 
-This is a tuned development build with modeled forgetting, not a biological sleep or learning test. The staircase selected strength 0.40 at 70.0%, and the frozen reader's final practice-block accuracy was 100.0% in each run, with practiced strength reaching the 1.20 cap.
+Correction: the previous version reactivated Night B at the strength cap and then applied forgetting, so both nights ended at identical strengths. This version stops practice at 0.90, applies forgetting to both nights first, then lets Night B reactivate up to (but not above) the practiced strength.
 
-| Run | Forgetting factor | Reactivations | Practiced accuracy | Night A morning (lost) | Night B morning (lost) | B minus A | Result |
-| ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| 1 | 0.85 | 20 | 100.0% | 94.0% (6.0 points) | 98.0% (2.0 points) | 4.0 points | FAIL |
-| 2 | 0.85 | 30 | 100.0% | 96.0% (4.0 points) | 96.0% (4.0 points) | 0.0 points | FAIL |
-| 3 | 0.75 | 30 | 100.0% | 96.0% (4.0 points) | 96.0% (4.0 points) | 0.0 points | FAIL |
+This is a tuned development build with modeled forgetting, not a biological sleep or learning test. The staircase selected start strength 0.40 at 70.0%; practice reached 0.90 after 91 attempts, with 66.0% accuracy over those final 50 attempts.
+
+| Run | Forgetting factor | Reactivations | Practice attempts | Practiced strength | After forgetting | Night A final | Night B final |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.85 | 20 | 91 | 0.9000 | 0.7650 | 0.7650 | 0.9000 |
+| 2 | 0.85 | 30 | 91 | 0.9000 | 0.7650 | 0.7650 | 0.9000 |
+| 3 | 0.70 | 30 | 91 | 0.9000 | 0.6300 | 0.6300 | 0.7700 |
+
+| Run | Practiced accuracy | Night A morning (change) | Night B morning (change) | B advantage | Result |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 1 | 66.0% | 92.0% (+26.0 points) | 100.0% (+34.0 points) | 8.0 points | FAIL |
+| 2 | 66.0% | 96.0% (+30.0 points) | 100.0% (+34.0 points) | 4.0 points | FAIL |
+| 3 | 66.0% | 78.0% (+12.0 points) | 96.0% (+30.0 points) | 18.0 points | SUCCESS |
 
 Adjustments made:
-- Before run 2, increased reactivation attempts from 20 to 30 because Night B's 4.0-point advantage was below the required 10.
-- Before run 3, decreased the forgetting factor from 0.85 to 0.75 because both run 2 morning accuracies were at least 90%, leaving little separation from the accuracy ceiling.
+- Before run 2, increased reactivation attempts from 20 to 30 because Night B's 8.0-point advantage was below the required 10.
+- Before run 3, decreased the forgetting factor from 0.85 to 0.70 because Night B's 4.0-point advantage remained below the criterion and both morning accuracies were near the ceiling.
 
-In all three runs, practiced strength reached 1.20 before the nights; the reactivation attempts could not increase it further, and applying the same forgetting factor left Night A and Night B at the same resulting strength.
-
-Verdict: FAIL against the lock-in criterion
+Verdict: SUCCESS

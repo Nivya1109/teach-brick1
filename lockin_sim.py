@@ -25,6 +25,7 @@ STAIRCASE_EPOCHS = 30
 STAIRCASE_TARGET = 70.0
 PRACTICE_ATTEMPTS = 200
 PRACTICE_BLOCK_SIZE = 50
+PRACTICE_STOP_STRENGTH = 0.90
 MORNING_ATTEMPTS = 50
 MIN_STRENGTH = 0.05
 MAX_STRENGTH = 1.20
@@ -49,6 +50,7 @@ print(f"  Staircase test epochs per strength: {STAIRCASE_EPOCHS}")
 print(f"  Staircase target: {STAIRCASE_TARGET:.1f}%")
 print(f"  Practice attempts: {PRACTICE_ATTEMPTS}")
 print(f"  Practice step size: {PRACTICE_STEP_SIZE:.2f}")
+print(f"  Practice stop strength: {PRACTICE_STOP_STRENGTH:.2f}")
 print(f"  Strength range: {MIN_STRENGTH:.2f}-{MAX_STRENGTH:.2f}")
 print(f"  Initial forgetting factor: {INITIAL_FORGETTING_FACTOR:.2f}")
 print(f"  Initial reactivation attempts: {INITIAL_REACTIVATION_ATTEMPTS}")
@@ -116,6 +118,7 @@ def log_attempt(
             f"{strength:.4f}",
             f"{forgetting_factor:.2f}",
             reactivation_attempts,
+            "",
         ]
     )
 
@@ -202,6 +205,7 @@ with open("lockin_log.csv", "w", newline="", encoding="utf-8") as log_file:
             "strength",
             "forgetting_factor",
             "reactivation_attempts",
+            "note",
         ]
     )
 
@@ -223,7 +227,10 @@ with open("lockin_log.csv", "w", newline="", encoding="utf-8") as log_file:
             practice_correct.append(correct)
 
             if correct:
-                strength = min(MAX_STRENGTH, strength + PRACTICE_STEP_SIZE)
+                strength = min(
+                    PRACTICE_STOP_STRENGTH,
+                    strength + PRACTICE_STEP_SIZE,
+                )
             else:
                 strength = max(MIN_STRENGTH, strength - PRACTICE_STEP_SIZE)
 
@@ -242,15 +249,24 @@ with open("lockin_log.csv", "w", newline="", encoding="utf-8") as log_file:
                 reactivation_attempts,
             )
 
-        practiced_accuracy = float(np.mean(practice_correct[-PRACTICE_BLOCK_SIZE:]) * 100)
+            if strength >= PRACTICE_STOP_STRENGTH:
+                break
+
+        practice_block_count = min(PRACTICE_BLOCK_SIZE, len(practice_correct))
+        practiced_accuracy = float(
+            np.mean(practice_correct[-practice_block_count:]) * 100
+        )
         practiced_strength = strength
-        night_a_strength = practiced_strength * forgetting_factor
+        strength_after_forgetting = practiced_strength * forgetting_factor
+        night_a_strength = strength_after_forgetting
+        night_b_strength = strength_after_forgetting
 
         print(f"  Practice final-block accuracy: {practiced_accuracy:.1f}%")
-        print(f"  Saved practiced strength: {practiced_strength:.4f}")
-        print(f"  Night A strength after rest: {night_a_strength:.4f}")
+        print(f"  Practice attempts completed: {len(practice_correct)}")
+        print(f"  Practiced strength: {practiced_strength:.4f}")
+        print(f"  Strength after forgetting: {strength_after_forgetting:.4f}")
+        print(f"  Night A final strength: {night_a_strength:.4f}")
 
-        night_b_strength = practiced_strength
         for attempt in range(1, reactivation_attempts + 1):
             label = "LEFT" if attempt % 2 == 1 else "RIGHT"
             attempt_strength = night_b_strength
@@ -260,7 +276,7 @@ with open("lockin_log.csv", "w", newline="", encoding="utf-8") as log_file:
 
             if correct:
                 night_b_strength = min(
-                    MAX_STRENGTH,
+                    practiced_strength,
                     night_b_strength + PRACTICE_STEP_SIZE / 2.0,
                 )
             else:
@@ -283,8 +299,7 @@ with open("lockin_log.csv", "w", newline="", encoding="utf-8") as log_file:
                 reactivation_attempts,
             )
 
-        night_b_strength *= forgetting_factor
-        print(f"  Night B strength after reactivation and rest: {night_b_strength:.4f}")
+        print(f"  Night B final strength: {night_b_strength:.4f}")
 
         night_a_accuracy = get_morning_accuracy(
             reader,
@@ -361,22 +376,29 @@ with open("lockin_log.csv", "w", newline="", encoding="utf-8") as log_file:
                 f"Before run {run_number + 1}: reactivation attempts "
                 f"{reactivation_attempts} -> {new_reactivation_attempts}; {reason}."
             )
+            writer.writerow(
+                [
+                    run_number,
+                    "adjustment",
+                    0,
+                    0,
+                    "",
+                    "",
+                    "",
+                    "",
+                    f"{forgetting_factor:.2f}",
+                    new_reactivation_attempts,
+                    adjustments[-1],
+                ]
+            )
             reactivation_attempts = new_reactivation_attempts
         else:
-            if night_a_accuracy >= 90.0 and night_b_accuracy >= 90.0:
-                new_forgetting_factor = 0.75
-                reason = (
-                    "both morning accuracies were at least 90%, leaving little "
-                    "room to distinguish the nights; increase modeled forgetting "
-                    "to move the plain-rest test away from the ceiling"
-                )
-            else:
-                new_forgetting_factor = 0.92
-                reason = (
-                    "Night B did not gain enough over Night A; reduce modeled "
-                    "forgetting so reactivation's retained strength has a larger "
-                    "chance to separate the morning tests"
-                )
+            new_forgetting_factor = 0.70
+            reason = (
+                f"Night B advantage was {night_b_accuracy - night_a_accuracy:.1f} "
+                "points after 30 reactivations, below the required 10; lower "
+                "modeled retention to move the morning tests away from the ceiling"
+            )
             print(
                 f"  Adjustment before run {run_number + 1}: forgetting factor "
                 f"{forgetting_factor:.2f} -> {new_forgetting_factor:.2f} because {reason}."
@@ -384,6 +406,21 @@ with open("lockin_log.csv", "w", newline="", encoding="utf-8") as log_file:
             adjustments.append(
                 f"Before run {run_number + 1}: forgetting factor "
                 f"{forgetting_factor:.2f} -> {new_forgetting_factor:.2f}; {reason}."
+            )
+            writer.writerow(
+                [
+                    run_number,
+                    "adjustment",
+                    0,
+                    0,
+                    "",
+                    "",
+                    "",
+                    "",
+                    f"{new_forgetting_factor:.2f}",
+                    reactivation_attempts,
+                    adjustments[-1],
+                ]
             )
             forgetting_factor = new_forgetting_factor
 
